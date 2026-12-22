@@ -436,3 +436,6 @@ A Pull Request can then be created to review and merge the changes into `main`.
 **Database:** PostgreSQL  
 **Testing:** pytest  
 **Timezone:** Africa/Johannesburg
+
+## Mins Demo Video
+https://drive.google.com/file/d/1pOarOmDodL1Xmkj4rf3T9d8Jden4Kezk/view
