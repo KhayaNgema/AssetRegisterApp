@@ -1,0 +1,30 @@
+
+# ENVIRONMENT VARIABLES AND SECRETS
+.env
+.env.*
+!.env.example
+
+# PYTHON VIRTUAL ENVIRONMENTS
+venv/
+.venv/
+env/
+
+# PYTHON CACHE
+__pycache__/
+*.py[cod]
+
+# TESTING
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+
+# LOGS
+*.log
+
+# OPERATING SYSTEM
+.DS_Store
+Thumbs.db

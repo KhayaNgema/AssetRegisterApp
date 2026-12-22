@@ -1,0 +1,275 @@
+
+{% extends "dashboard_base.html" %}
+
+{% block title %}Capturer Dashboard | IT Asset Register{% endblock %}
+
+{% block page_heading %}Capturer Dashboard{% endblock %}
+
+{% block navigation %}
+
+<a href="/dashboard/capturer" class="nav-link active">
+    <i class="bi bi-grid"></i>
+    Dashboard
+</a>
+
+<a href="/assets/capture" class="nav-link">
+    <i class="bi bi-plus-circle"></i>
+    Capture New Asset
+</a>
+
+<a href="/assets/my-submissions"
+   class="nav-link {% if request.url.path.startswith('/assets/my-submissions') %}active{% endif %}">
+    <i class="bi bi-clipboard-check"></i>
+    My Submissions
+</a>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <!-- WELCOME SECTION -->
+
+    <section class="welcome-section">
+
+        <div class="welcome-text">
+
+            <span class="welcome-label">
+                WELCOME TO THE ASSET REGISTER
+            </span>
+
+            <h2>
+                Welcome back, {{ user.firstname }} {{ user.lastname }}.
+            </h2>
+
+            <p>
+                Manage your asset records, submit new equipment for approval
+                and keep track of your submissions from one place.
+            </p>
+
+        </div>
+
+        <a href="/assets/capture" class="btn btn-primary capture-button">
+            <i class="bi bi-plus-lg"></i>
+            Capture New Asset
+        </a>
+
+    </section>
+
+
+    <!-- DASHBOARD STATISTICS -->
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+
+            <div class="stat-icon blue">
+                <i class="bi bi-pc-display"></i>
+            </div>
+
+            <div class="stat-details">
+                <span>Total submissions</span>
+                <h3>{{ total_assets }}</h3>
+            </div>
+
+        </div>
+
+        <div class="stat-card">
+
+            <div class="stat-icon orange">
+                <i class="bi bi-clock-history"></i>
+            </div>
+
+            <div class="stat-details">
+                <span>Pending approval</span>
+                <h3>{{ pending_assets }}</h3>
+            </div>
+
+        </div>
+
+        <div class="stat-card">
+
+            <div class="stat-icon green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+            <div class="stat-details">
+                <span>Approved</span>
+                <h3>{{ approved_assets }}</h3>
+            </div>
+
+        </div>
+
+        <div class="stat-card">
+
+            <div class="stat-icon red">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </div>
+
+            <div class="stat-details">
+                <span>Rejected</span>
+                <h3>{{ rejected_assets }}</h3>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- RECENT SUBMISSIONS -->
+
+    <section class="content-card">
+
+        <div class="card-heading">
+
+            <div>
+                <h5>Recent submissions</h5>
+
+                <p>
+                    A summary of the latest assets you have submitted.
+                </p>
+            </div>
+
+            <a href="/assets/my-submissions" class="text-link">
+                View all
+                <i class="bi bi-arrow-right"></i>
+            </a>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Asset tag</th>
+                        <th>Asset type</th>
+                        <th>Branch</th>
+                        <th>Date submitted</th>
+                        <th>Approval status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for asset in recent_assets %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ asset.asset_tag }}</strong>
+                        </td>
+
+                        <td>
+                            {{ asset.asset_type.type_name }}
+                        </td>
+
+                        <td>
+                            {{ asset.branch.branch_name }}
+                        </td>
+
+                        <td>
+                            {{ asset.created_at.strftime('%d %b %Y') if asset.created_at else "Not available" }}
+                        </td>
+
+                        <td>
+
+                            {% if asset.approval_status == "approved" %}
+
+                                <span class="status-badge approved">
+                                    Approved
+                                </span>
+
+                            {% elif asset.approval_status == "rejected" %}
+
+                                <span class="status-badge rejected">
+                                    Rejected
+                                </span>
+
+                            {% elif asset.approval_status == "pending_approval" %}
+
+                                <span class="status-badge pending">
+                                    Pending approval
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-badge draft">
+                                    {{ asset.approval_status|replace('_', ' ')|title }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td class="text-end">
+
+                            <a href="/assets/{{ asset.asset_id }}"
+                               class="dashboard-view-button">
+
+                                <i class="bi bi-eye"></i>
+                                View Details
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6" class="empty-state">
+
+                            <i class="bi bi-inbox"></i>
+
+                            <p>
+                                No asset submissions have been recorded yet.
+                            </p>
+
+                            <a href="/assets/capture"
+                               class="btn btn-primary btn-sm">
+                                <i class="bi bi-plus-lg"></i>
+                                Capture First Asset
+                            </a>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- INFORMATION SECTION -->
+
+    <section class="information-section">
+
+        <div class="information-icon">
+            <i class="bi bi-info-circle"></i>
+        </div>
+
+        <div>
+            <h6>Submission information</h6>
+
+            <p>
+                Newly captured assets must be submitted for approval before
+                they become part of the organisation's live asset register.
+                You can monitor the progress of your submissions here.
+            </p>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

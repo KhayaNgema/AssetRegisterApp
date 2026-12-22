@@ -1,0 +1,300 @@
+
+{% extends "dashboard_base.html" %}
+
+{% block title %}
+    {% if edit_mode %}Edit Asset{% else %}Capture Asset{% endif %} | IT Asset Register
+{% endblock %}
+
+{% block page_heading %}
+    {% if edit_mode %}Edit Asset{% else %}Capture New Asset{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="capture-page">
+
+    <div class="capture-header">
+        <div>
+            <span class="page-eyebrow">ASSET MANAGEMENT</span>
+            <h2>{% if edit_mode %}Edit Asset{% else %}Capture New Asset{% endif %}</h2>
+            <p>
+                {% if edit_mode %}
+                    Update the equipment information below.
+                {% else %}
+                    Enter the equipment information below to create an asset record.
+                {% endif %}
+            </p>
+        </div>
+
+        <a href="{% if edit_mode %}/assets/{{ asset.asset_id }}{% else %}/dashboard/capturer{% endif %}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-danger">
+        <i class="bi bi-exclamation-circle"></i>
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="POST"
+          action="{% if edit_mode %}/assets/{{ asset.asset_id }}/edit{% else %}/assets/capture{% endif %}">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        {% if edit_mode %}
+        <input type="hidden" name="asset_type_id" value="{{ selected_type }}">
+        {% endif %}
+
+        <section class="capture-card">
+
+            <div class="section-heading">
+                <h5>Asset Information</h5>
+                <p>Provide the general details of the equipment.</p>
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">Asset Type *</label>
+
+                    <select
+                        {% if edit_mode %}
+                            class="form-select"
+                            disabled
+                        {% else %}
+                            name="asset_type_id"
+                            class="form-select"
+                            required
+                            onchange="window.location.href='/assets/capture?asset_type_id='+this.value"
+                        {% endif %}>
+
+                        <option value="">Select asset type</option>
+
+                        {% for item in asset_types %}
+                        <option
+                            value="{{ item.asset_type_id }}"
+                            {% if selected_type == item.asset_type_id %}selected{% endif %}>
+                            {{ item.type_name }}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Asset Tag *</label>
+                    <input type="text"
+                           name="asset_tag"
+                           class="form-control"
+                           value="{{ form_data.get('asset_tag', '') }}"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Make *</label>
+                    <input type="text"
+                           name="make"
+                           class="form-control"
+                           value="{{ form_data.get('make', '') }}"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Model *</label>
+                    <input type="text"
+                           name="model"
+                           class="form-control"
+                           value="{{ form_data.get('model', '') }}"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Serial Number</label>
+                    <input type="text"
+                           name="serial_number"
+                           class="form-control"
+                           value="{{ form_data.get('serial_number', '') }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Branch *</label>
+                    <select name="branch_id" class="form-select" required>
+                        <option value="">Select branch</option>
+
+                        {% for branch in branches %}
+                        <option
+                            value="{{ branch.branch_id }}"
+                            {% if form_data.get('branch_id')|string == branch.branch_id|string %}selected{% endif %}>
+                            {{ branch.branch_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Vendor *</label>
+                    <select name="vendor_id" class="form-select" required>
+                        <option value="">Select vendor</option>
+
+                        {% for vendor in vendors %}
+                        <option
+                            value="{{ vendor.vendor_id }}"
+                            {% if form_data.get('vendor_id')|string == vendor.vendor_id|string %}selected{% endif %}>
+                            {{ vendor.vendor_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Purchase Date</label>
+                    <input type="date"
+                           name="purchase_date"
+                           class="form-control"
+                           value="{{ form_data.get('purchase_date', '') }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Purchase Price (ZAR) *</label>
+                    <input type="number"
+                           name="purchase_price"
+                           class="form-control"
+                           min="0"
+                           step="0.01"
+                           value="{{ form_data.get('purchase_price', '') }}"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Invoice / PO Number</label>
+                    <input type="text"
+                           name="invoice_or_po_number"
+                           class="form-control"
+                           value="{{ form_data.get('invoice_or_po_number', '') }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Warranty Expiry</label>
+                    <input type="date"
+                           name="warranty_expiry"
+                           class="form-control"
+                           value="{{ form_data.get('warranty_expiry', '') }}">
+                </div>
+
+            </div>
+        </section>
+
+        {% if selected_type %}
+        <section class="capture-card">
+
+            <div class="section-heading">
+                <h5>
+                    {{ asset_types
+                        | selectattr('asset_type_id', 'equalto', selected_type)
+                        | map(attribute='type_name')
+                        | first
+                    }} Specifications
+                </h5>
+                <p>Complete the fields applicable to this equipment type.</p>
+            </div>
+
+            <div class="row g-3">
+
+                {% for attribute in attributes %}
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        {{ attribute.attribute_name }}
+                        {% if attribute.is_required %}*{% endif %}
+                    </label>
+
+                    {% set field_name = "attribute_" ~ attribute.attribute_definition_id %}
+                    {% set field_value = form_data.get(field_name, '') %}
+
+                    {% if attribute.data_type == "boolean" %}
+
+                    <select name="{{ field_name }}"
+                            class="form-select"
+                            {% if attribute.is_required %}required{% endif %}>
+                        <option value="">Select option</option>
+                        <option value="true"
+                            {% if field_value|string|lower == "true" %}selected{% endif %}>
+                            Yes
+                        </option>
+                        <option value="false"
+                            {% if field_value|string|lower == "false" %}selected{% endif %}>
+                            No
+                        </option>
+                    </select>
+
+                    {% elif attribute.data_type == "date" %}
+
+                    <input type="date"
+                           name="{{ field_name }}"
+                           class="form-control"
+                           value="{{ field_value }}"
+                           {% if attribute.is_required %}required{% endif %}>
+
+                    {% elif attribute.data_type == "select" %}
+
+                    <select name="{{ field_name }}"
+                            class="form-select"
+                            {% if attribute.is_required %}required{% endif %}>
+                        <option value="">Select option</option>
+
+                        {% for option in attribute.options or [] %}
+                        <option value="{{ option }}"
+                            {% if field_value|string == option|string %}selected{% endif %}>
+                            {{ option }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    {% elif attribute.data_type in ["number", "integer", "decimal"] %}
+
+                    <input type="number"
+                           name="{{ field_name }}"
+                           class="form-control"
+                           step="any"
+                           value="{{ field_value }}"
+                           {% if attribute.is_required %}required{% endif %}>
+
+                    {% else %}
+
+                    <input type="text"
+                           name="{{ field_name }}"
+                           class="form-control"
+                           value="{{ field_value }}"
+                           {% if attribute.is_required %}required{% endif %}>
+
+                    {% endif %}
+
+                </div>
+                {% endfor %}
+
+            </div>
+        </section>
+        {% endif %}
+
+        <div class="capture-actions">
+
+            <a href="{% if edit_mode %}/assets/{{ asset.asset_id }}{% else %}/dashboard/capturer{% endif %}"
+               class="btn btn-light">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i>
+                {% if edit_mode %}Save Changes{% else %}Save as Draft{% endif %}
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

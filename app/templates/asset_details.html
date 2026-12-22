@@ -1,0 +1,484 @@
+
+{% extends "dashboard_base.html" %}
+
+{% block title %}Asset Details | IT Asset Register{% endblock %}
+
+{% block page_heading %}Asset Details{% endblock %}
+
+{% block content %}
+
+<div class="asset-details-page">
+
+    <div class="details-header">
+
+        <div class="details-header-main">
+
+            <a href="/assets/my-submissions" class="details-back-link">
+                <i class="bi bi-arrow-left"></i>
+                Back to My Submissions
+            </a>
+
+            <div class="details-title">
+
+                <div>
+                    <span class="page-eyebrow">ASSET INFORMATION</span>
+                    <h2>{{ asset.asset_tag }}</h2>
+                    <p>{{ asset.make }} {{ asset.model }}</p>
+                </div>
+
+                <div>
+                    {% if asset.approval_status == "draft" %}
+                        <span class="submission-status status-draft">Draft</span>
+                    {% elif asset.approval_status == "pending_approval" %}
+                        <span class="submission-status status-pending">Pending Approval</span>
+                    {% elif asset.approval_status == "rejected" %}
+                        <span class="submission-status status-rejected">Rejected</span>
+                    {% elif asset.approval_status == "approved" %}
+                        <span class="submission-status status-approved">Approved</span>
+                    {% endif %}
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="details-header-actions">
+
+            {% if asset.approval_status == "draft" %}
+
+                <a href="/assets/{{ asset.asset_id }}/edit"
+                   class="btn btn-outline-primary details-edit-btn">
+
+                    <i class="bi bi-pencil-square"></i>
+                    Edit Asset
+
+                </a>
+
+                <form method="POST"
+                      action="/assets/{{ asset.asset_id }}/submit"
+                      onsubmit="return confirm('Are you sure you want to submit this asset for approval?');">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token }}">
+
+                    <button type="submit" class="btn btn-primary details-submit-btn">
+
+                        <i class="bi bi-send"></i>
+                        Submit for Approval
+
+                    </button>
+
+                </form>
+
+            {% elif asset.approval_status == "rejected" %}
+
+                <a href="/assets/{{ asset.asset_id }}/edit"
+                   class="asset-edit-button">
+
+                    <i class="bi bi-pencil-square"></i>
+                    Edit Asset
+
+                </a>
+
+                <form method="POST"
+                      action="/assets/{{ asset.asset_id }}/submit"
+                      onsubmit="return confirm('Have you corrected the rejected information and are ready to resubmit this asset?');">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token }}">
+
+                    <button type="submit" class="asset-resubmit-button">
+
+                        <i class="bi bi-arrow-repeat"></i>
+                        Resubmit for Approval
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% if asset.approval_status == "pending_approval" %}
+
+        <div class="details-information-banner pending-banner">
+
+            <i class="bi bi-clock-history"></i>
+
+            <div>
+                <strong>Awaiting approval</strong>
+
+                <p>
+                    Your asset has been submitted and is awaiting review
+                    by an Approver.
+                </p>
+            </div>
+
+        </div>
+
+    {% elif asset.approval_status == "rejected" %}
+
+        <div class="asset-resubmission-notice">
+
+            <div class="asset-resubmission-notice-icon">
+                <i class="bi bi-exclamation-circle-fill"></i>
+            </div>
+
+            <div class="asset-resubmission-notice-content">
+
+                <h6>Changes Required</h6>
+
+                <p>
+                    The Approver has rejected this submission. Review the
+                    rejection reason below, correct the asset information
+                    and resubmit it for approval.
+                </p>
+
+                {% set rejection_found = namespace(value=false) %}
+
+                {% for history in history_rows %}
+
+                    {% if history.action == "rejected" %}
+
+                        {% if not rejection_found.value %}
+
+                            <div class="asset-rejection-reason">
+                                <strong>
+                                    <i class="bi bi-chat-left-text"></i>
+                                    Rejection Reason
+                                </strong>
+
+                                <p>
+                                    {{ history.comments or "No rejection reason was provided." }}
+                                </p>
+
+                                <small>
+                                    Rejected by {{ history.performed_by }}
+                                    {% if history.created_at %}
+                                        on {{ history.created_at.strftime("%d %B %Y, %H:%M") }}
+                                    {% endif %}
+                                </small>
+
+                            </div>
+
+                            {% set rejection_found.value = true %}
+
+                        {% endif %}
+
+                    {% endif %}
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <div class="asset-resubmission-instructions">
+
+            <i class="bi bi-info-circle"></i>
+
+            <span>
+                First select <strong>Edit Asset</strong> to correct the
+                information. Once your changes are saved, return here and
+                select <strong>Resubmit for Approval</strong>.
+            </span>
+
+        </div>
+
+    {% elif asset.approval_status == "approved" %}
+
+        <div class="details-information-banner approved-banner">
+
+            <i class="bi bi-check-circle"></i>
+
+            <div>
+                <strong>Asset approved</strong>
+
+                <p>This asset has passed the approval process.</p>
+            </div>
+
+        </div>
+
+    {% endif %}
+
+    <div class="details-content-grid">
+
+        <div class="details-main-column">
+
+            <div class="details-card">
+
+                <div class="details-card-heading">
+
+                    <div class="details-heading-icon">
+                        <i class="bi bi-pc-display"></i>
+                    </div>
+
+                    <div>
+                        <h5>General Information</h5>
+                        <p>Basic asset identification information.</p>
+                    </div>
+
+                </div>
+
+                <div class="details-information-grid">
+
+                    <div class="details-field">
+                        <span>Asset Tag</span>
+                        <strong>{{ asset.asset_tag }}</strong>
+                    </div>
+
+                    <div class="details-field">
+                        <span>Asset Type</span>
+                        <strong>{{ asset.asset_type.type_name }}</strong>
+                    </div>
+
+                    <div class="details-field">
+                        <span>Make</span>
+                        <strong>{{ asset.make }}</strong>
+                    </div>
+
+                    <div class="details-field">
+                        <span>Model</span>
+                        <strong>{{ asset.model }}</strong>
+                    </div>
+
+                    <div class="details-field">
+                        <span>Serial Number</span>
+                        <strong>{{ asset.serial_number or "Not provided" }}</strong>
+                    </div>
+
+                    <div class="details-field">
+                        <span>Operational Status</span>
+                        <strong>
+                            {{ asset.operational_status|replace("_", " ")|title }}
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="details-card">
+
+                <div class="details-card-heading">
+
+                    <div class="details-heading-icon">
+                        <i class="bi bi-diagram-3"></i>
+                    </div>
+
+                    <div>
+                        <h5>Asset-Specific Information</h5>
+                        <p>Additional information for this asset type.</p>
+                    </div>
+
+                </div>
+
+                {% if attribute_rows %}
+
+                    <div class="details-information-grid">
+
+                        {% for attribute in attribute_rows %}
+
+                            <div class="details-field">
+                                <span>{{ attribute.name }}</span>
+                                <strong>{{ attribute.value }}</strong>
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <p class="details-no-data">
+                        No additional asset information has been recorded.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <div class="details-card">
+
+                <div class="details-card-heading">
+
+                    <div class="details-heading-icon">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+
+                    <div>
+                        <h5>Purchase Information</h5>
+                        <p>Procurement and warranty details.</p>
+                    </div>
+
+                </div>
+
+                <div class="details-information-grid">
+
+                    <div class="details-field">
+                        <span>Vendor</span>
+                        <strong>
+                            {{ asset.vendor.vendor_name if asset.vendor else "Not provided" }}
+                        </strong>
+                    </div>
+
+                    <div class="details-field">
+                        <span>Branch</span>
+                        <strong>
+                            {{ asset.branch.branch_name if asset.branch else "Not provided" }}
+                        </strong>
+                    </div>
+
+                    <div class="details-field">
+                        <span>Purchase Date</span>
+                        <strong>
+                            {{ asset.purchase_date.strftime("%d %B %Y") if asset.purchase_date else "Not provided" }}
+                        </strong>
+                    </div>
+
+                    <div class="details-field">
+                        <span>Purchase Price (Excl. VAT)</span>
+                        <strong>
+                            {{ "R {:,.2f}".format(asset.purchase_price) if asset.purchase_price is not none else "Not provided" }}
+                        </strong>
+                    </div>
+
+                    <div class="details-field">
+                        <span>Invoice / PO Number</span>
+                        <strong>
+                            {{ asset.invoice_or_po_number or "Not provided" }}
+                        </strong>
+                    </div>
+
+                    <div class="details-field">
+                        <span>Warranty Expiry</span>
+                        <strong>
+                            {{ asset.warranty_expiry.strftime("%d %B %Y") if asset.warranty_expiry else "Not provided" }}
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="details-side-column">
+
+            <div class="details-card">
+
+                <div class="details-card-heading">
+
+                    <div class="details-heading-icon">
+                        <i class="bi bi-person"></i>
+                    </div>
+
+                    <div>
+                        <h5>Capture Information</h5>
+                        <p>Submission ownership.</p>
+                    </div>
+
+                </div>
+
+                <div class="details-person">
+
+                    <div class="details-person-avatar">
+                        {{ user.firstname[0] }}{{ user.lastname[0] }}
+                    </div>
+
+                    <div>
+                        <strong>{{ user.firstname }} {{ user.lastname }}</strong>
+                        <span>Capturer</span>
+                    </div>
+
+                </div>
+
+                <div class="details-side-information">
+                    <span>Created On</span>
+
+                    <strong>
+                        {{ asset.created_at.strftime("%d %B %Y, %H:%M") if asset.created_at else "Not available" }}
+                    </strong>
+                </div>
+
+                <div class="details-side-information">
+                    <span>Last Updated</span>
+
+                    <strong>
+                        {{ asset.updated_at.strftime("%d %B %Y, %H:%M") if asset.updated_at else "Not available" }}
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="details-card">
+
+                <div class="details-card-heading">
+
+                    <div class="details-heading-icon">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+
+                    <div>
+                        <h5>Approval History</h5>
+                        <p>Activity recorded against this asset.</p>
+                    </div>
+
+                </div>
+
+                {% if history_rows %}
+
+                    <div class="details-history">
+
+                        {% for history in history_rows %}
+
+                            <div class="history-item">
+
+                                <div class="history-marker"></div>
+
+                                <div class="history-content">
+
+                                    <strong>
+                                        {{ history.action|replace("_", " ")|title }}
+                                    </strong>
+
+                                    <p>
+                                        {{ history.comments or "No additional comments." }}
+                                    </p>
+
+                                    <span>{{ history.performed_by }}</span>
+
+                                    <small>
+                                        {{ history.created_at.strftime("%d %b %Y, %H:%M") if history.created_at else "" }}
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <p class="details-no-data">
+                        No approval activity has been recorded yet.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

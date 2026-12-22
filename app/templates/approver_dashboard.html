@@ -1,0 +1,251 @@
+
+{% extends "dashboard_base.html" %}
+
+{% block title %}Approver Dashboard | IT Asset Register{% endblock %}
+
+{% block page_heading %}Approver Dashboard{% endblock %}
+
+
+{% block navigation %}
+
+<a href="/dashboard/approver" class="nav-link active">
+    <i class="bi bi-grid"></i>
+    Dashboard
+</a>
+<a href="/dashboard/pending-approvals" class="nav-link">
+    <i class="bi bi-hourglass-split"></i>
+    Pending Approvals
+</a>
+
+<a href="#" class="nav-link">
+    <i class="bi bi-clipboard-data"></i>
+    Asset Register
+</a>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <!-- Welcome section -->
+
+    <section class="welcome-section">
+
+        <div class="welcome-text">
+
+            <span class="welcome-label">
+                APPROVAL WORKSPACE
+            </span>
+
+            <h2>
+                Welcome back, {{ user.firstname }} {{ user.lastname }}.
+            </h2>
+
+            <p>
+                Review submitted assets, manage approval requests and
+                ensure that all asset information is accurate before
+                it enters the live register.
+            </p>
+
+        </div>
+
+        <a href="/dashboard/pending-approvals" class="btn btn-primary capture-button">
+             <i class="bi bi-hourglass-split"></i>
+             View Pending Approvals
+        </a>
+
+
+    </section>
+
+
+    <!-- Dashboard statistics -->
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+
+            <div class="stat-icon orange">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+
+            <div class="stat-details">
+                <span>Awaiting approval</span>
+                <h3>{{ pending_count }}</h3>
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+            <div class="stat-details">
+                <span>Approved assets</span>
+                <h3>{{ approved_count }}</h3>
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon red">
+                <i class="bi bi-x-circle"></i>
+            </div>
+
+            <div class="stat-details">
+                <span>Rejected submissions</span>
+                <h3>{{ rejected_count }}</h3>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Pending approvals -->
+
+    <section class="content-card">
+
+        <div class="card-heading">
+
+            <div>
+                <h5>Pending asset approvals</h5>
+
+                <p>
+                    Review the following submissions awaiting your attention.
+                </p>
+            </div>
+
+            <a href="/dashboard/pending-approvals" class="text-link">
+                 View all
+                 <i class="bi bi-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Asset tag</th>
+                        <th>Asset type</th>
+                        <th>Make / Model</th>
+                        <th>Branch</th>
+                        <th>Submitted by</th>
+                        <th>Date submitted</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for asset in pending_assets %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ asset.asset_tag }}</strong>
+                        </td>
+
+                        <td>
+                            {{ asset.asset_type.type_name }}
+                        </td>
+
+                        <td>
+                            {{ asset.make }} {{ asset.model }}
+                        </td>
+
+                        <td>
+                            {{ asset.branch.branch_name }}
+                        </td>
+
+                        <td>
+                            {{ asset.captured_by.firstname }}
+                            {{ asset.captured_by.lastname }}
+                        </td>
+
+                        <td>
+                            {{ asset.created_at.strftime('%d %b %Y') }}
+                        </td>
+
+                        <td>
+                            <span class="status-badge pending">
+                                Pending approval
+                            </span>
+                        </td>
+
+                        <td>
+                            <a href="#" class="review-button">
+                                Review
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="8" class="empty-state">
+
+                            <i class="bi bi-check2-circle"></i>
+
+                            <p>
+                                There are currently no asset submissions
+                                waiting for approval.
+                            </p>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- Approval information -->
+
+    <section class="information-section">
+
+        <div class="information-icon">
+            <i class="bi bi-info-circle"></i>
+        </div>
+
+        <div>
+
+            <h6>Approval guidelines</h6>
+
+            <p>
+                Before approving an asset, verify its identification
+                details, purchase information, branch allocation and
+                type-specific attributes. Approved assets will become
+                available in the live asset register. Rejected submissions
+                will be returned to the Capturer for correction.
+            </p>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

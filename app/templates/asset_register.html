@@ -1,0 +1,528 @@
+
+{% extends "dashboard_base.html" %}
+
+{% block title %}Asset Register | IT Asset Register{% endblock %}
+
+{% block page_heading %}Asset Register{% endblock %}
+
+{% block content %}
+
+<div class="asset-register-page">
+
+    <!-- PAGE HEADER -->
+
+    <section class="register-header">
+
+        <div class="register-header-content">
+            <span class="register-eyebrow">ORGANISATIONAL ASSETS</span>
+
+            <h2>Asset Register</h2>
+
+            <p>
+                View and manage all approved assets registered within the organisation.
+            </p>
+        </div>
+
+        <div class="register-header-icon">
+            <i class="bi bi-building-check"></i>
+        </div>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+
+    <section class="register-stats">
+
+        <div class="register-stat-card">
+
+            <div class="register-stat-icon blue">
+                <i class="bi bi-pc-display-horizontal"></i>
+            </div>
+
+            <div class="register-stat-details">
+                <span>Total approved assets</span>
+                <h3>{{ approved_total }}</h3>
+            </div>
+
+        </div>
+
+
+        <div class="register-stat-card">
+
+            <div class="register-stat-icon green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+            <div class="register-stat-details">
+                <span>In use</span>
+                <h3>{{ in_use_total }}</h3>
+            </div>
+
+        </div>
+
+
+        <div class="register-stat-card">
+
+            <div class="register-stat-icon orange">
+                <i class="bi bi-box-seam"></i>
+            </div>
+
+            <div class="register-stat-details">
+                <span>In stock</span>
+                <h3>{{ in_stock_total }}</h3>
+            </div>
+
+        </div>
+
+
+        <div class="register-stat-card">
+
+            <div class="register-stat-icon red">
+                <i class="bi bi-tools"></i>
+            </div>
+
+            <div class="register-stat-details">
+                <span>Under repair</span>
+                <h3>{{ repair_total }}</h3>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- REGISTER CONTENT -->
+
+    <section class="register-content-card">
+
+        <div class="register-card-heading">
+
+            <div>
+                <h5>Registered assets</h5>
+
+                <p>
+                    Search, filter and view approved organisational assets.
+                </p>
+            </div>
+
+            <span class="register-record-count">
+                <i class="bi bi-collection"></i>
+                {{ total_assets }} records found
+            </span>
+
+        </div>
+
+
+        <!-- SEARCH AND FILTERS -->
+
+        <form method="GET"
+              action="/assets/register"
+              class="register-filter-form">
+
+            <div class="register-search-field">
+
+                <label for="registerSearch">Search assets</label>
+
+                <div class="register-input-wrapper">
+
+                    <i class="bi bi-search"></i>
+
+                    <input
+                        type="text"
+                        id="registerSearch"
+                        name="search"
+                        value="{{ search or '' }}"
+                        placeholder="Search asset tag, serial number, make, model or assigned user..."
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="register-filter-field">
+
+                <label for="assetType">Asset type</label>
+
+                <select id="assetType" name="asset_type">
+
+                    <option value="">All asset types</option>
+
+                    {% for asset_type in asset_types %}
+
+                        <option
+                            value="{{ asset_type.asset_type_id }}"
+                            {% if selected_type|string == asset_type.asset_type_id|string %}selected{% endif %}
+                        >
+                            {{ asset_type.type_name }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="register-filter-field">
+
+                <label for="assetBranch">Branch</label>
+
+                <select id="assetBranch" name="branch">
+
+                    <option value="">All branches</option>
+
+                    {% for branch in branches %}
+
+                        <option
+                            value="{{ branch.branch_id }}"
+                            {% if selected_branch|string == branch.branch_id|string %}selected{% endif %}
+                        >
+                            {{ branch.branch_name }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="register-filter-field">
+
+                <label for="assetStatus">Operational status</label>
+
+                <select id="assetStatus" name="status">
+
+                    <option value="">All statuses</option>
+
+                    <option value="in_use"
+                        {% if selected_status == "in_use" %}selected{% endif %}>
+                        In Use
+                    </option>
+
+                    <option value="in_stock"
+                        {% if selected_status == "in_stock" %}selected{% endif %}>
+                        In Stock
+                    </option>
+
+                    <option value="repair"
+                        {% if selected_status == "repair" %}selected{% endif %}>
+                        Repair
+                    </option>
+
+                    <option value="disposed"
+                        {% if selected_status == "disposed" %}selected{% endif %}>
+                        Disposed
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="register-filter-actions">
+
+                <button type="submit" class="register-filter-button">
+                    <i class="bi bi-funnel"></i>
+                    Apply Filters
+                </button>
+
+                <a href="/assets/register" class="register-reset-button">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    Reset
+                </a>
+
+            </div>
+
+        </form>
+
+
+        <!-- ASSET TABLE -->
+
+        <div class="table-responsive register-table-wrapper">
+
+            <table class="table align-middle register-table">
+
+                <thead>
+                    <tr>
+                        <th>Asset information</th>
+                        <th>Asset type</th>
+                        <th>Branch</th>
+                        <th>Assigned user</th>
+                        <th>Operational status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for asset in assets %}
+
+                        <tr>
+
+                            <td>
+                                <div class="register-asset-information">
+
+                                    <strong>{{ asset.asset_tag }}</strong>
+
+                                    <span>
+                                        {{ asset.make }} {{ asset.model }}
+                                    </span>
+
+                                    <small>
+                                        <i class="bi bi-upc-scan"></i>
+                                        Serial: {{ asset.serial_number or "Not recorded" }}
+                                    </small>
+
+                                </div>
+                            </td>
+
+
+                            <td>
+                                <span class="register-type-label">
+                                    {{ asset.asset_type.type_name }}
+                                </span>
+                            </td>
+
+
+                            <td>
+                                <div class="register-branch-information">
+                                    <i class="bi bi-geo-alt"></i>
+                                    {{ asset.branch.branch_name }}
+                                </div>
+                            </td>
+
+
+                            <td>
+
+                                {% if asset.assigned_user %}
+
+                                    <div class="register-assigned-user">
+                                        <span class="register-user-avatar">
+                                            {{ asset.assigned_user.firstname[:1]|upper }}{{ asset.assigned_user.lastname[:1]|upper }}
+                                        </span>
+
+                                        <span>
+                                            {{ asset.assigned_user.firstname }}
+                                            {{ asset.assigned_user.lastname }}
+                                        </span>
+                                    </div>
+
+                                {% else %}
+
+                                    <span class="register-unassigned">
+                                        <i class="bi bi-person-dash"></i>
+                                        Not assigned
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+
+                                {% if asset.operational_status == "in_use" %}
+
+                                    <span class="operational-status in-use">
+                                        <span></span>
+                                        In Use
+                                    </span>
+
+                                {% elif asset.operational_status == "in_stock" %}
+
+                                    <span class="operational-status in-stock">
+                                        <span></span>
+                                        In Stock
+                                    </span>
+
+                                {% elif asset.operational_status == "repair" %}
+
+                                    <span class="operational-status repair">
+                                        <span></span>
+                                        Repair
+                                    </span>
+
+                                {% elif asset.operational_status == "disposed" %}
+
+                                    <span class="operational-status disposed">
+                                        <span></span>
+                                        Disposed
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="operational-status">
+                                        {{ asset.operational_status|replace('_', ' ')|title }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td class="text-end">
+
+                                <a href="/assets/{{ asset.asset_id }}"
+                                   class="register-view-button">
+
+                                    <i class="bi bi-eye"></i>
+                                    View Details
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="6">
+
+                                <div class="register-empty-state">
+
+                                    <div class="register-empty-icon">
+                                        <i class="bi bi-inbox"></i>
+                                    </div>
+
+                                    <h5>No approved assets found</h5>
+
+                                    {% if search or selected_type or selected_branch or selected_status %}
+
+                                        <p>
+                                            No assets match your current search or filter selections.
+                                            Try adjusting your filters.
+                                        </p>
+
+                                        <a href="/assets/register"
+                                           class="register-reset-button">
+                                            <i class="bi bi-arrow-counterclockwise"></i>
+                                            Clear Filters
+                                        </a>
+
+                                    {% else %}
+
+                                        <p>
+                                            Approved assets will appear here once they have
+                                            successfully completed the approval process.
+                                        </p>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- PAGINATION -->
+
+        {% if total_pages > 1 %}
+
+            <div class="register-pagination">
+
+                <div class="register-pagination-info">
+                    <span>
+                        Page <strong>{{ page }}</strong> of
+                        <strong>{{ total_pages }}</strong>
+                    </span>
+                </div>
+
+
+                <div class="register-pagination-actions">
+
+                    {% if page > 1 %}
+
+                        <a href="/assets/register?search={{ search|urlencode }}&asset_type={{ selected_type }}&branch={{ selected_branch }}&status={{ selected_status }}&page={{ page - 1 }}"
+                           class="register-page-button">
+
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+
+                        </a>
+
+                    {% else %}
+
+                        <span class="register-page-button disabled">
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+                        </span>
+
+                    {% endif %}
+
+
+                    {% for page_number in range(1, total_pages + 1) %}
+
+                        <a href="/assets/register?search={{ search|urlencode }}&asset_type={{ selected_type }}&branch={{ selected_branch }}&status={{ selected_status }}&page={{ page_number }}"
+                           class="register-page-number {% if page_number == page %}active{% endif %}"
+                           {% if page_number == page %}aria-current="page"{% endif %}>
+
+                            {{ page_number }}
+
+                        </a>
+
+                    {% endfor %}
+
+
+                    {% if page < total_pages %}
+
+                        <a href="/assets/register?search={{ search|urlencode }}&asset_type={{ selected_type }}&branch={{ selected_branch }}&status={{ selected_status }}&page={{ page + 1 }}"
+                           class="register-page-button">
+
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+
+                        </a>
+
+                    {% else %}
+
+                        <span class="register-page-button disabled">
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- INFORMATION -->
+
+    <section class="register-information">
+
+        <div class="register-information-icon">
+            <i class="bi bi-shield-check"></i>
+        </div>
+
+        <div>
+            <h6>Approved asset records</h6>
+
+            <p>
+                This register contains assets that have successfully completed
+                the approval process. Changes to asset records should follow
+                the organisation's asset management procedures.
+            </p>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

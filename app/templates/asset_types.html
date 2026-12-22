@@ -1,0 +1,489 @@
+
+{% extends "dashboard_base.html" %}
+
+{% block title %}Asset Type Management | IT Asset Register{% endblock %}
+
+{% block page_heading %}Asset Type Management{% endblock %}
+
+{% block content %}
+
+<div class="asset-types-page">
+
+    <div class="asset-types-header">
+
+        <div>
+            <h3>Asset Type Management</h3>
+            <p>Manage asset categories and configure their custom fields.</p>
+        </div>
+
+        <button
+            class="btn-add-asset-type"
+            type="button"
+            data-bs-toggle="modal"
+            data-bs-target="#addAssetTypeModal">
+
+            <i class="bi bi-plus-lg"></i>
+            Add Asset Type
+
+        </button>
+
+    </div>
+
+    {% if request.query_params.get("success") == "created" %}
+        <div class="alert alert-success">
+            <i class="bi bi-check-circle-fill"></i>
+            Asset type and its fields were successfully created.
+        </div>
+    {% endif %}
+
+    {% set error = request.query_params.get("error") %}
+
+    {% if error %}
+        <div class="alert alert-danger">
+            {% if error == "duplicate" %}
+                An asset type with this name already exists.
+            {% elif error == "duplicate_fields" %}
+                Two or more fields have the same name.
+            {% elif error == "options" %}
+                Dropdown fields must have at least one option.
+            {% elif error == "name" %}
+                Please enter an asset type name.
+            {% elif error == "length" %}
+                The asset type name or description is too long.
+            {% elif error == "csrf" %}
+                Your session expired. Please refresh the page and try again.
+            {% else %}
+                Please check the asset type and field information.
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <div class="asset-type-summary">
+
+        <div class="summary-card">
+            <div class="summary-icon">
+                <i class="bi bi-collection"></i>
+            </div>
+
+            <div>
+                <span>Total Asset Types</span>
+                <h3>{{ asset_types|length }}</h3>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon active-icon">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+            <div>
+                <span>Active Asset Types</span>
+                <h3>{{ asset_types|selectattr("is_active")|list|length }}</h3>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon fields-icon">
+                <i class="bi bi-list-check"></i>
+            </div>
+
+            <div>
+                <span>Configured Fields</span>
+                <h3>
+                    {% set field_count = namespace(total=0) %}
+                    {% for asset_type in asset_types %}
+                        {% set field_count.total = field_count.total + asset_type.attribute_definitions|selectattr("is_active")|list|length %}
+                    {% endfor %}
+                    {{ field_count.total }}
+                </h3>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="asset-types-card">
+
+        <div class="asset-types-card-header">
+            <div>
+                <h5>Configured Asset Types</h5>
+                <p>Asset categories available in the system.</p>
+            </div>
+        </div>
+
+        {% if asset_types %}
+
+            <div class="table-responsive">
+
+                <table class="table asset-types-table">
+
+                    <thead>
+                        <tr>
+                            <th>Asset Type</th>
+                            <th>Description</th>
+                            <th>Custom Fields</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for asset_type in asset_types %}
+
+                            <tr>
+
+                                <td>
+                                    <div class="type-name-cell">
+                                        <div class="type-icon">
+                                            <i class="bi bi-pc-display"></i>
+                                        </div>
+
+                                        <strong>{{ asset_type.type_name }}</strong>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {{ asset_type.description or "No description provided" }}
+                                </td>
+
+                                <td>
+                                    <span class="field-count">
+                                        {{ asset_type.attribute_definitions|selectattr("is_active")|list|length }}
+                                        fields
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if asset_type.is_active %}
+                                        <span class="type-status active">Active</span>
+                                    {% else %}
+                                        <span class="type-status inactive">Inactive</span>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-asset-types">
+                <i class="bi bi-collection"></i>
+                <h5>No asset types found</h5>
+                <p>Create your first asset type to get started.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<div class="modal fade" id="addAssetTypeModal" tabindex="-1" aria-hidden="true">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+
+        <div class="modal-content asset-type-modal">
+
+            <form method="POST" action="/asset-types/create" id="assetTypeForm">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token }}"
+                >
+
+                <div class="modal-header">
+
+                    <div>
+                        <h5 class="modal-title">Create Asset Type</h5>
+                        <p>Define a new asset category and its custom fields.</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="form-section-title">
+                        <i class="bi bi-info-circle"></i>
+                        Asset Type Information
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Asset Type Name *</label>
+
+                        <input
+                            type="text"
+                            name="type_name"
+                            class="form-control"
+                            placeholder="e.g. Mobile Phone"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Description</label>
+
+                        <textarea
+                            name="description"
+                            class="form-control"
+                            rows="2"
+                            maxlength="255"
+                            placeholder="Briefly describe this asset category">
+                        </textarea>
+                    </div>
+
+                    <div class="form-section-title fields-heading">
+
+                        <div>
+                            <i class="bi bi-list-check"></i>
+                            Custom Attribute Fields
+                        </div>
+
+                        <button
+                            type="button"
+                            class="btn-add-field"
+                            id="addFieldButton">
+
+                            <i class="bi bi-plus-lg"></i>
+                            Add Field
+
+                        </button>
+
+                    </div>
+
+                    <p class="field-instructions">
+                        Define the information users must capture for this asset type.
+                    </p>
+
+                    <div id="attributeFields"></div>
+
+                    <div class="field-empty-state" id="emptyFieldsMessage">
+                        <i class="bi bi-ui-checks"></i>
+                        <p>No custom fields added yet.</p>
+                        <small>Click "Add Field" to configure your first field.</small>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn-cancel"
+                        data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn-save-asset-type">
+
+                        <i class="bi bi-check-lg"></i>
+                        Save Asset Type
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/asset_types.css">
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+    const attributeContainer = document.getElementById("attributeFields");
+    const addFieldButton = document.getElementById("addFieldButton");
+    const emptyFieldsMessage = document.getElementById("emptyFieldsMessage");
+
+    let fieldIndex = 0;
+
+    function updateEmptyMessage() {
+        emptyFieldsMessage.style.display =
+            attributeContainer.children.length === 0 ? "block" : "none";
+    }
+
+    function addAttributeField() {
+
+        const index = fieldIndex++;
+
+        const field = document.createElement("div");
+
+        field.className = "attribute-field-card";
+
+        field.innerHTML = `
+            <div class="attribute-field-header">
+
+                <strong>
+                    <i class="bi bi-grip-vertical"></i>
+                    Custom Field
+                </strong>
+
+                <button
+                    type="button"
+                    class="btn-remove-field"
+                    aria-label="Remove field">
+
+                    <i class="bi bi-trash"></i>
+
+                </button>
+
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+
+                    <label class="form-label">Field Name *</label>
+
+                    <input
+                        type="text"
+                        name="attribute_names"
+                        class="form-control"
+                        maxlength="100"
+                        placeholder="e.g. IMEI Number"
+                        required>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label class="form-label">Field Type *</label>
+
+                    <select
+                        name="attribute_types"
+                        class="form-select attribute-type-select"
+                        required>
+
+                        <option value="text">Text</option>
+                        <option value="number">Number</option>
+                        <option value="date">Date</option>
+                        <option value="boolean">Yes / No</option>
+                        <option value="select">Dropdown</option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-12 field-options-container" style="display:none;">
+
+                    <label class="form-label">Dropdown Options *</label>
+
+                    <textarea
+                        name="attribute_options"
+                        class="form-control"
+                        rows="3"
+                        placeholder="Enter one option per line"></textarea>
+
+                    <small>Example: Android, iOS, Windows</small>
+
+                </div>
+
+                <div class="col-12">
+
+                    <label class="required-field-toggle">
+
+                        <input
+                            type="checkbox"
+                            name="attribute_required"
+                            value="${index}">
+
+                        <span>Make this field required</span>
+
+                    </label>
+
+                </div>
+
+            </div>
+        `;
+
+        attributeContainer.appendChild(field);
+
+        const typeSelect = field.querySelector(".attribute-type-select");
+        const optionsContainer = field.querySelector(".field-options-container");
+        const optionsInput = field.querySelector('[name="attribute_options"]');
+
+        typeSelect.addEventListener("change", function () {
+
+            const isDropdown = this.value === "select";
+
+            optionsContainer.style.display = isDropdown ? "block" : "none";
+            optionsInput.required = isDropdown;
+
+        });
+
+        field.querySelector(".btn-remove-field").addEventListener("click", function () {
+
+            field.remove();
+            updateEmptyMessage();
+
+        });
+
+        updateEmptyMessage();
+
+    }
+
+    addFieldButton.addEventListener("click", addAttributeField);
+
+    document.getElementById("assetTypeForm").addEventListener("submit", function (event) {
+
+        const fields = attributeContainer.querySelectorAll(".attribute-field-card");
+
+        if (fields.length === 0) {
+            event.preventDefault();
+            alert("Please add at least one custom field.");
+            return;
+        }
+
+        for (const field of fields) {
+
+            const fieldType = field.querySelector('[name="attribute_types"]').value;
+
+            if (fieldType === "select") {
+
+                const options = field.querySelector('[name="attribute_options"]').value.trim();
+
+                if (!options) {
+                    event.preventDefault();
+                    alert("Please provide dropdown options for every dropdown field.");
+                    return;
+                }
+
+            }
+
+        }
+
+    });
+
+    updateEmptyMessage();
+
+</script>
+
+{% endblock %}

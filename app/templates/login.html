@@ -1,0 +1,251 @@
+
+{% extends "base.html" %}
+
+{% block title %}Sign In | IT Asset Register{% endblock %}
+
+{% block content %}
+
+<div class="login-page">
+
+    <!-- Left panel -->
+    <section class="login-image-panel">
+
+        <div class="image-overlay"></div>
+
+        <div class="image-panel-content">
+
+            <div class="system-name">
+                <i class="bi bi-pc-display"></i>
+                <span>IT Asset Register</span>
+            </div>
+
+            <div class="image-message">
+
+                <span class="section-label">INTERNAL SYSTEM</span>
+
+                <h1>
+                    IT Asset<br>
+                    Management
+                </h1>
+
+                <p>
+                    A central place to record, manage and monitor
+                    the organisation's IT equipment throughout its
+                    lifecycle.
+                </p>
+
+            </div>
+
+            <div class="image-footer">
+                <span>IT Asset Register</span>
+                <span>Version 1.0</span>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Right panel -->
+    <section class="login-form-panel">
+
+        <div class="login-container">
+
+            <!-- Login heading -->
+            <div class="login-heading">
+
+                <span class="login-subtitle">ACCOUNT LOGIN</span>
+
+                <h2>Sign in</h2>
+
+                <p>
+                    Enter your account details to continue.
+                </p>
+
+            </div>
+
+
+            <!-- Authentication form -->
+            <form
+                id="loginForm"
+                method="POST"
+                action="/auth/login"
+            >
+
+                <!-- CSRF protection -->
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token }}"
+                >
+
+                <!-- PRESERVE RETURN URL AFTER LOGIN -->
+                <input
+                    type="hidden"
+                    name="return_url"
+                    value="{{ return_url or '' }}"
+                >
+
+
+                <!-- Username -->
+                <div class="form-group">
+
+                    <label for="username">Username</label>
+
+                    <div class="input-wrapper">
+
+                        <i class="bi bi-person"></i>
+
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="Enter username"
+                            autocomplete="username"
+                            required
+                            autofocus
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- Password -->
+                <div class="form-group">
+
+                    <label for="password">Password</label>
+
+                    <div class="input-wrapper">
+
+                        <i class="bi bi-lock"></i>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="passwordToggle"
+                            aria-label="Show password"
+                        >
+                            <i
+                                class="bi bi-eye"
+                                id="passwordIcon"
+                            ></i>
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Authentication error -->
+                {% if error %}
+
+                    <div
+                        class="login-message show"
+                        role="alert"
+                    >
+                        <i class="bi bi-exclamation-circle"></i>
+                        <span>{{ error }}</span>
+                    </div>
+
+                {% endif %}
+
+
+                <!-- Submit button -->
+                <button
+                    type="submit"
+                    class="login-button"
+                    id="loginButton"
+                >
+
+                    <span>Sign in</span>
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </button>
+
+            </form>
+
+
+            <!-- Divider -->
+            <div class="login-divider"></div>
+
+
+            <!-- Assistance information -->
+            <div class="login-help">
+
+                <i class="bi bi-info-circle"></i>
+
+                <p>
+                    If you are unable to access your account,
+                    please contact your system administrator.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Footer -->
+        <div class="form-footer">
+            © 2026 IT Asset Register. All rights reserved.
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const passwordInput =
+            document.getElementById("password");
+
+        const passwordToggle =
+            document.getElementById("passwordToggle");
+
+        const passwordIcon =
+            document.getElementById("passwordIcon");
+
+
+        // SHOW AND HIDE PASSWORD
+        passwordToggle.addEventListener("click", function () {
+
+            const isPassword =
+                passwordInput.type === "password";
+
+            passwordInput.type =
+                isPassword ? "text" : "password";
+
+            passwordIcon.className =
+                isPassword
+                    ? "bi bi-eye-slash"
+                    : "bi bi-eye";
+
+            passwordToggle.setAttribute(
+                "aria-label",
+                isPassword ? "Hide password" : "Show password"
+            );
+
+        });
+
+    });
+
+</script>
+
+{% endblock %}

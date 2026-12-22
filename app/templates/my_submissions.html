@@ -1,0 +1,255 @@
+
+{% extends "dashboard_base.html" %}
+
+{% block title %}My Submissions | IT Asset Register{% endblock %}
+
+{% block page_heading %}My Submissions{% endblock %}
+
+{% block content %}
+
+<div class="submissions-page">
+
+    <div class="submissions-header">
+        <div>
+            <span class="page-eyebrow">ASSET MANAGEMENT</span>
+            <h2>My Submissions</h2>
+            <p>View and manage the assets you have captured.</p>
+        </div>
+
+        <a href="/assets/capture" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i>
+            Capture New Asset
+        </a>
+    </div>
+
+    <div class="submission-statistics">
+
+        <div class="submission-stat-card">
+            <div class="submission-stat-icon total">
+                <i class="bi bi-collection"></i>
+            </div>
+            <div>
+                <span>Total Submissions</span>
+                <h3>{{ statistics.total }}</h3>
+            </div>
+        </div>
+
+        <div class="submission-stat-card">
+            <div class="submission-stat-icon draft">
+                <i class="bi bi-file-earmark"></i>
+            </div>
+            <div>
+                <span>Drafts</span>
+                <h3>{{ statistics.draft }}</h3>
+            </div>
+        </div>
+
+        <div class="submission-stat-card">
+            <div class="submission-stat-icon pending">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div>
+                <span>Pending Approval</span>
+                <h3>{{ statistics.pending }}</h3>
+            </div>
+        </div>
+
+        <div class="submission-stat-card">
+            <div class="submission-stat-icon rejected">
+                <i class="bi bi-exclamation-circle"></i>
+            </div>
+            <div>
+                <span>Rejected</span>
+                <h3>{{ statistics.rejected }}</h3>
+            </div>
+        </div>
+
+        <div class="submission-stat-card">
+            <div class="submission-stat-icon approved">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div>
+                <span>Approved</span>
+                <h3>{{ statistics.approved }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="submissions-card">
+
+        <div class="submissions-card-header">
+            <div>
+                <h5>Captured Assets</h5>
+                <p>All assets associated with your account.</p>
+            </div>
+
+            <span class="submission-count">
+                {{ assets|length }} records
+            </span>
+        </div>
+
+        <form method="GET" action="/assets/my-submissions"
+              class="submission-filters">
+
+            <div class="submission-search">
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ search }}"
+                    placeholder="Search asset tag, make or model..."
+                >
+            </div>
+
+            <select name="status" class="form-select">
+                <option value="">All statuses</option>
+
+                <option value="draft"
+                    {% if selected_status == "draft" %}selected{% endif %}>
+                    Draft
+                </option>
+
+                <option value="pending_approval"
+                    {% if selected_status == "pending_approval" %}selected{% endif %}>
+                    Pending Approval
+                </option>
+
+                <option value="rejected"
+                    {% if selected_status == "rejected" %}selected{% endif %}>
+                    Rejected
+                </option>
+
+                <option value="approved"
+                    {% if selected_status == "approved" %}selected{% endif %}>
+                    Approved
+                </option>
+            </select>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-funnel"></i>
+                Filter
+            </button>
+
+            <a href="/assets/my-submissions"
+               class="btn btn-light">
+                Reset
+            </a>
+
+        </form>
+
+        <div class="table-responsive">
+
+            <table class="table submissions-table">
+
+                <thead>
+                    <tr>
+                        <th>Asset Tag</th>
+                        <th>Asset Type</th>
+                        <th>Make & Model</th>
+                        <th>Branch</th>
+                        <th>Date Captured</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for asset in assets %}
+
+                    <tr>
+                        <td>
+                            <strong>{{ asset.asset_tag }}</strong>
+                        </td>
+
+                        <td>
+                            {{ asset.asset_type.type_name }}
+                        </td>
+
+                        <td>
+                            <div class="asset-name">
+                                <strong>{{ asset.make }}</strong>
+                                <small>{{ asset.model }}</small>
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ asset.branch.branch_name }}
+                        </td>
+
+                        <td>
+                            {{ asset.created_at.strftime("%d %b %Y") if asset.created_at else "—" }}
+                        </td>
+
+                        <td>
+                            {% if asset.approval_status == "draft" %}
+                                <span class="submission-status status-draft">
+                                    Draft
+                                </span>
+
+                            {% elif asset.approval_status == "pending_approval" %}
+                                <span class="submission-status status-pending">
+                                    Pending Approval
+                                </span>
+
+                            {% elif asset.approval_status == "rejected" %}
+                                <span class="submission-status status-rejected">
+                                    Rejected
+                                </span>
+
+                            {% elif asset.approval_status == "approved" %}
+                                <span class="submission-status status-approved">
+                                    Approved
+                                </span>
+
+                            {% else %}
+                                <span class="submission-status status-draft">
+                                    {{ asset.approval_status }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a href="/assets/{{ asset.asset_id }}"
+                               class="submission-view-btn">
+                                <i class="bi bi-eye"></i>
+                                View
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7">
+                            <div class="submission-empty">
+                                <i class="bi bi-inbox"></i>
+                                <h5>No submissions found</h5>
+                                <p>
+                                    You haven't captured any assets matching
+                                    your search.
+                                </p>
+
+                                <a href="/assets/capture"
+                                   class="btn btn-primary">
+                                    Capture Your First Asset
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

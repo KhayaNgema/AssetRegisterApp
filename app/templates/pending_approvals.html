@@ -1,0 +1,198 @@
+
+{% extends "dashboard_base.html" %}
+
+{% block title %}Pending Approvals | IT Asset Register{% endblock %}
+
+{% block page_heading %}Pending Approvals{% endblock %}
+
+{% block navigation %}
+
+<a href="/dashboard/approver" class="nav-link">
+    <i class="bi bi-grid"></i>
+    Dashboard
+</a>
+
+<a href="/dashboard/pending-approvals" class="nav-link active">
+    <i class="bi bi-hourglass-split"></i>
+    Pending Approvals
+</a>
+
+<a href="#" class="nav-link">
+    <i class="bi bi-clipboard-data"></i>
+    Asset Register
+</a>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="pending-approvals-page">
+
+    <div class="pending-page-header">
+        <div>
+            <span class="pending-page-label">APPROVAL WORKSPACE</span>
+            <h2>Pending Asset Approvals</h2>
+            <p>
+                Review asset submissions and verify their information
+                before they are added to the live register.
+            </p>
+        </div>
+
+        <div class="pending-total">
+            <span>Awaiting review</span>
+            <strong>{{ pending_count }}</strong>
+        </div>
+    </div>
+
+    <section class="pending-content-card">
+
+        <div class="pending-card-header">
+            <div>
+                <h5>Submitted Assets</h5>
+                <p>
+                    Assets submitted by Capturers and awaiting your decision.
+                </p>
+            </div>
+        </div>
+
+        <form method="GET"
+              action="/dashboard/pending-approvals"
+              class="pending-search-form">
+
+            <div class="pending-search-input">
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Search by asset tag, make, model, branch or capturer..."
+                >
+            </div>
+
+            <button type="submit" class="pending-search-button">
+                Search
+            </button>
+
+            {% if search_query %}
+                <a href="/dashboard/pending-approvals"
+                   class="pending-clear-button">
+                    Clear
+                </a>
+            {% endif %}
+
+        </form>
+
+        <div class="table-responsive">
+
+            <table class="table pending-approvals-table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Asset Tag</th>
+                        <th>Asset Type</th>
+                        <th>Make / Model</th>
+                        <th>Branch</th>
+                        <th>Submitted By</th>
+                        <th>Date Submitted</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for asset in pending_assets %}
+
+                    <tr>
+
+                        <td>
+                            <strong class="pending-asset-tag">
+                                {{ asset.asset_tag }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ asset.asset_type.type_name }}
+                        </td>
+
+                        <td>
+                            <div class="pending-asset-model">
+                                {{ asset.make }}
+                            </div>
+                            <small>{{ asset.model }}</small>
+                        </td>
+
+                        <td>
+                            {{ asset.branch.branch_name }}
+                        </td>
+
+                        <td>
+                            <div class="pending-capturer">
+                                {{ asset.captured_by.firstname }}
+                                {{ asset.captured_by.lastname }}
+                            </div>
+                            <small>{{ asset.captured_by.email }}</small>
+                        </td>
+
+                        <td>
+                            {{ asset.created_at.strftime('%d %b %Y') }}
+                        </td>
+
+                        <td>
+                            <span class="status-badge pending">
+                                <i class="bi bi-clock-history"></i>
+                                Pending
+                            </span>
+                        </td>
+
+                        <td>
+                            <a href="/dashboard/pending-approvals/{{ asset.asset_id }}/review"
+                               class="pending-review-button">
+                                Review
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="8">
+                            <div class="pending-empty-state">
+                                <div class="pending-empty-icon">
+                                    <i class="bi bi-check2-circle"></i>
+                                </div>
+
+                                <h5>No pending approvals</h5>
+
+                                <p>
+                                    {% if search_query %}
+                                        No pending submissions match your search.
+                                    {% else %}
+                                        There are currently no asset submissions
+                                        waiting for your attention.
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="pending-table-footer">
+            Showing {{ pending_count }} pending submission(s)
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
