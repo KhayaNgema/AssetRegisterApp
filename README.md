@@ -1,4 +1,6 @@
-# IT Asset Register Application
+# IT Asset Register Application -Link = http://4.222.217.169:8000
+
+## ERD DIAGRAM FOR DATABASE TABLES - IMG-20261223-WA0754.jpg
 
 ## 1. Project Overview
 
@@ -436,3 +438,11 @@ A Pull Request can then be created to review and merge the changes into `main`.
 **Database:** PostgreSQL  
 **Testing:** pytest  
 **Timezone:** Africa/Johannesburg
+
+## Mins Demo Video
+https://drive.google.com/file/d/1pOarOmDodL1Xmkj4rf3T9d8Jden4Kezk/view
+
+
+
+## ERD DIAGRAM FOR  DATABASE STRUCTURE
+
