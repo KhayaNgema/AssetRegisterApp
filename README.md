@@ -1,5 +1,7 @@
 # IT Asset Register Application -Link = http://4.222.217.169:8000
 
+## ERD DIAGRAM FOR DATABASE TABLES - IMG-20261223-WA0754.jpg
+
 ## 1. Project Overview
 
 The IT Asset Register is a web application built with Python and FastAPI. It allows an organisation to capture and manage IT assets, submit them for approval and keep track of their status.
