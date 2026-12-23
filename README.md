@@ -439,3 +439,8 @@ A Pull Request can then be created to review and merge the changes into `main`.
 
 ## Mins Demo Video
 https://drive.google.com/file/d/1pOarOmDodL1Xmkj4rf3T9d8Jden4Kezk/view
+
+
+
+## ERD DIAGRAM FOR  DATABASE STRUCTURE
+
